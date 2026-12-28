@@ -15,7 +15,7 @@ namespace Constants
     constexpr float lowTemperatureDisplayThreshold_C = 3.0f; // display is rated for 0 degrees C, but it starts to struggle at low temperatures.
 
     // when the battery is considered "dead"
-    constexpr uint16_t lowBatteryThreshold_mv = 3530;
+    constexpr uint16_t lowBatteryThreshold_mv = 3570;
 
     // how many partial refreshes can happen before forcing a full refresh (excluding menu interaction)
     constexpr int maxPartialFreshres = 7;
