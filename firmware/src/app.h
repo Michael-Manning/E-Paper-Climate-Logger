@@ -11,11 +11,12 @@
 #include "buttons.h"
 
 enum DeepWakeupCause{
-    ButtonFromHibernate,
+    PowerButtonFromHibernate,
     ButtonFromPowerOff,
     FirmwareUpdate,
     Alarm,
     FuelGaugeGPIOFromHibernate,
+    UnknownFromHibernate,
 };
 enum LightWakeupCause{
     PowerButton,
@@ -32,7 +33,7 @@ struct GlobalState{
     ClimateSample lastClimateReading;
     DateTime currentTime = {};
     StatusHeader currentHeader;
-    DeepWakeupCause lastDeepWakeupCause;
+    DeepWakeupCause lastDeepWakeupCause = DeepWakeupCause::UnknownFromHibernate;
     LightWakeupCause lastLightWakeupCause = LightWakeupCause::NA;
     Settings currentSettings;
 
