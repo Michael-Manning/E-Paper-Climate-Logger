@@ -447,17 +447,14 @@ void setup() {
                 }
             }
             else{
-                const bool wokeByMenu = deepWakeupPins & (1ULL << pins::menuBtn);
                 const bool wokeByPower = deepWakeupPins & (1ULL << pins::powerBtn);
                 const bool wokeByFuelGauge = deepWakeupPins & (1ULL << pins::fuelGaugeGPIO);
 
-                if(wokeByMenu || wokeByPower)
+                if(wokeByPower)
                 {
-                    globalState.lastDeepWakeupCause = wokeByMenu
-                        ? DeepWakeupCause::MenuButtonFromHibernate
-                        : DeepWakeupCause::PowerButtonFromHibernate;
+                    globalState.lastDeepWakeupCause = DeepWakeupCause::PowerButtonFromHibernate;
                     globalState.sleepIndicator = false;
-                    logl(wokeByMenu ? "woke up due to menu button" : "woke up due to power button");
+                    logl("woke up due to power button");
 
                     // User activity leaves night mode and resumes the normal display.
                     if(globalState.currentHeader.displayingNightMode)
@@ -653,16 +650,18 @@ void doLightSleep(){
             deepSleepInactivityTimer_ms -= slept_ms;
     }
 
-    // hard reset debounce because timer has been paused due to sleep
-    debounceButton1(btn1State, millis(), true); 
-
     // EXT1 can wake on the LTC2954's minimum 32 ms interrupt pulse. By the
     // time the GPIO mux is restored that pulse may already be over, so using
     // only the live pin level loses short presses. Convert the latched wake
     // source into one button sample; the next loop supplies the release.
     const bool menuWake = globalState.lastLightWakeupCause == LightWakeupCause::MenuButton;
     const bool powerWake = globalState.lastLightWakeupCause == LightWakeupCause::PowerButton;
-    updateButtonState(menuWake || btn1State, powerWake || btn2State, millis());
+    const bool btn1Pressed = menuWake || btn1State;
+
+    // Hard reset debounce because timer has been paused due to sleep. Seed it with the same
+    // state as the button sample, otherwise contact bounce could register a second press.
+    debounceButton1(btn1Pressed, millis(), true);
+    updateButtonState(btn1Pressed, powerWake || btn2State, millis());
 
     // Only a real button press counts as user activity. Charge/fuel-gauge and
     // unknown interrupt activity must not keep the processor awake forever.

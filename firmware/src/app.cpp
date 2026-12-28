@@ -574,9 +574,6 @@ void App::DebugMenu()
             if(globalState->lastDeepWakeupCause == DeepWakeupCause::Alarm){
                 sprintf(dwakeupBuf, "alarm");
             }
-            else if(globalState->lastDeepWakeupCause == DeepWakeupCause::MenuButtonFromHibernate){
-                sprintf(dwakeupBuf, "menu btn");
-            }
             else if(globalState->lastDeepWakeupCause == DeepWakeupCause::PowerButtonFromHibernate){
                 sprintf(dwakeupBuf, "pwr btn");
             }
